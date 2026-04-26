@@ -1,0 +1,77 @@
+# ─────────────────────────────────────────────────────────────────
+#  docker-compose.yml — DKW Platform
+#  Desenvolvimento local e deploy em VPS (EasyPanel / Dokku / Coolify)
+#
+#  Uso local:
+#    docker compose up -d
+#    docker compose logs -f api
+#
+#  Variáveis: copie infra/.env.example para infra/.env e preencha
+# ─────────────────────────────────────────────────────────────────
+version: '3.9'
+
+services:
+
+  # ── PostgreSQL ──────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    container_name: dkw-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER:-dkw}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dkwsecret}
+      POSTGRES_DB:       ${POSTGRES_DB:-dkwdb}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"          # exposto apenas em dev; remover em produção
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dkw}"]
+      interval: 10s
+      retries: 5
+
+  # ── Backend (Fastify API) ───────────────────────────────────────
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: dkw-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV:         ${NODE_ENV:-development}
+      PORT:             3001
+      DATABASE_URL:     postgresql://${POSTGRES_USER:-dkw}:${POSTGRES_PASSWORD:-dkwsecret}@postgres:5432/${POSTGRES_DB:-dkwdb}?schema=public
+      JWT_SECRET:       ${JWT_SECRET:-CHANGE_THIS_IN_PRODUCTION_32chars_min}
+      ALLOWED_ORIGINS:  ${ALLOWED_ORIGINS:-http://localhost:5173}
+      META_VERIFY_TOKEN: ${META_VERIFY_TOKEN:-dkw-meta-verify}
+      EVOLUTION_URL:    ${EVOLUTION_URL:-}
+      EVOLUTION_KEY:    ${EVOLUTION_KEY:-}
+      LOG_LEVEL:        ${LOG_LEVEL:-info}
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./backend:/app
+      - /app/node_modules   # preserva node_modules do container
+
+  # ── Frontend (Vite dev server) ──────────────────────────────────
+  # Em produção: substituir por `npm run build` + servir via nginx
+  frontend:
+    image: node:22-alpine
+    container_name: dkw-frontend
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host"
+    depends_on:
+      - api
+    environment:
+      VITE_API_URL: http://localhost:3001
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
+volumes:
+  postgres_data:

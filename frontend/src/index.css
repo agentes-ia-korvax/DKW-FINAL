@@ -1,0 +1,202 @@
+/* ════════════════════════════════════════════════════════════
+   DKW System — Global Styles · Premium Dark Mode
+   Stack: Tailwind CSS v3 + custom utilities
+════════════════════════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Base ───────────────────────────────────────────────────── */
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    @apply h-full antialiased;
+    font-feature-settings: 'ss01','cv01','cv02';
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    @apply h-full font-sans text-[15px] leading-relaxed;
+    background-color: #070b14;
+    color: #c8d4ec;
+
+    /* Subtle grid pattern */
+    background-image:
+      linear-gradient(rgba(0,255,136,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,136,0.018) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  #root { @apply h-full; }
+
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(0,255,136,0.15); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(0,255,136,0.3); }
+  * { scrollbar-width: thin; scrollbar-color: rgba(0,255,136,0.15) transparent; }
+
+  ::selection { background: rgba(0,255,136,0.25); color: #fff; }
+}
+
+/* ── Utilities ──────────────────────────────────────────────── */
+@layer utilities {
+
+  /* ─ Sidebar nav item ─ */
+  .nav-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-medium
+           text-sidebar-text transition-all duration-200 cursor-pointer select-none
+           relative overflow-hidden;
+  }
+  .nav-item:hover {
+    background: rgba(0,255,136,0.07);
+    color: #a8b4d0;
+  }
+  .nav-item.active {
+    background: rgba(0,255,136,0.13);
+    color: #00FF88;
+  }
+  .nav-item.active::before {
+    content: '';
+    @apply absolute left-0 top-1/2 -translate-y-1/2 rounded-r-full;
+    width: 3px;
+    height: 55%;
+    background: #00FF88;
+    box-shadow: 0 0 8px rgba(0,255,136,0.7);
+  }
+
+  /* ─ Sub-nav item ─ */
+  .sub-nav-item {
+    @apply flex items-center gap-2.5 pl-9 pr-3 py-2 rounded-xl text-[12.5px] font-normal
+           text-sidebar-text transition-all duration-200 cursor-pointer;
+  }
+  .sub-nav-item:hover {
+    background: rgba(0,255,136,0.06);
+    color: #a8b4d0;
+  }
+  .sub-nav-item.active {
+    color: #00FF88;
+    font-weight: 500;
+  }
+
+  /* ─ Navbar pill ─ */
+  .nav-pill {
+    @apply flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[12.5px] font-medium
+           text-ink-secondary transition-all duration-200 whitespace-nowrap;
+  }
+  .nav-pill:hover {
+    background: rgba(255,255,255,0.05);
+    color: #c8d4ec;
+  }
+  .nav-pill.active {
+    background: rgba(0,255,136,0.1);
+    color: #00FF88;
+    box-shadow: inset 0 0 0 1px rgba(0,255,136,0.2);
+  }
+
+  /* ─ Glass card ─ */
+  .glass-card {
+    background: rgba(15,21,37,0.75);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.07);
+    @apply rounded-2xl;
+    box-shadow: 0 4px 28px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .glass-card:hover {
+    border-color: rgba(0,255,136,0.14);
+    box-shadow: 0 10px 44px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  /* ─ Neon button ─ */
+  .btn-neon {
+    @apply relative flex items-center gap-2 font-semibold text-[13px] px-5 py-2.5
+           rounded-xl overflow-hidden transition-all duration-300 text-void;
+    background: linear-gradient(135deg, #00FF88 0%, #00d4aa 50%, #00b5e8 100%);
+    box-shadow: 0 4px 20px rgba(0,255,136,0.35), 0 0 0 1px rgba(0,255,136,0.2);
+  }
+  .btn-neon::before {
+    content: '';
+    @apply absolute inset-0 opacity-0 transition-opacity duration-300;
+    background: linear-gradient(135deg, #00FFaa 0%, #00eebb 50%, #00ccff 100%);
+  }
+  .btn-neon:hover {
+    box-shadow: 0 6px 32px rgba(0,255,136,0.55), 0 0 0 1px rgba(0,255,136,0.4), 0 0 60px rgba(0,255,136,0.2);
+    transform: translateY(-1px);
+  }
+  .btn-neon:hover::before { @apply opacity-100; }
+  .btn-neon:active { transform: translateY(0); }
+  .btn-neon span { @apply relative z-10; }
+
+  /* ─ Progress bar ─ */
+  .progress-bar {
+    @apply h-1.5 rounded-full overflow-hidden;
+    background: rgba(255,255,255,0.06);
+  }
+  .progress-fill {
+    @apply h-full rounded-full transition-all duration-700;
+  }
+
+  /* ─ Stat badge ─ */
+  .badge-positive {
+    @apply flex items-center gap-1 text-[11.5px] font-semibold px-2 py-0.5 rounded-lg;
+    color: #00FF88;
+    background: rgba(0,255,136,0.1);
+  }
+  .badge-negative {
+    @apply flex items-center gap-1 text-[11.5px] font-semibold px-2 py-0.5 rounded-lg;
+    color: #ff6b6b;
+    background: rgba(255,107,107,0.1);
+  }
+
+  /* ─ Section divider ─ */
+  .section-divider {
+    @apply relative flex items-center my-2;
+  }
+  .section-divider::before {
+    content: '';
+    @apply flex-1 h-px;
+    background: rgba(255,255,255,0.05);
+  }
+}
+
+/* ── Waveform animation for DS Voice ─ */
+@keyframes waveAnim {
+  0%   { height: 4px; }
+  100% { height: var(--bar-h, 28px); }
+}
+
+/* ── SaaS Density utilities ─ */
+@layer utilities {
+  .product-label {
+    @apply text-[9px] font-bold uppercase tracking-[0.18em];
+    color: rgba(0,255,136,0.5);
+  }
+
+  .module-card {
+    background: rgba(12,17,32,0.9);
+    border: 1px solid rgba(255,255,255,0.07);
+    @apply rounded-2xl transition-all duration-200;
+  }
+  .module-card:hover {
+    border-color: rgba(0,255,136,0.15);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+
+  /* Live indicator */
+  .live-dot {
+    @apply inline-block w-2 h-2 rounded-full;
+    background: #00FF88;
+    box-shadow: 0 0 6px rgba(0,255,136,0.8);
+    animation: blink-dot 1.4s ease-in-out infinite;
+  }
+
+  /* Score badge */
+  .score-badge {
+    @apply inline-flex items-center justify-center rounded-full text-[10px] font-bold;
+    width: 28px; height: 28px;
+    border: 2px solid currentColor;
+  }
+}
